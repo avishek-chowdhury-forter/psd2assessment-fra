@@ -187,9 +187,9 @@ const questions = [
     {text:"Nous analysons la performance d'authentification par émetteur, plage de BIN, appareil et géographie", level:4},
     {text:"Nous corrélons les décisions d'authentification avec des scores de confiance d'identité et optimisons en temps réel", level:5},
   ]},
-  { id:3, question:"Quel rôle jouent les exemptions SCA dans votre stratégie de paiement ?", subtitle:"Comment les exemptions s'intègrent à votre optimisation de l'authentification et de la conversion", options:[
+  { id:3, question:"Quel rôle jouent les exemptions 3DS dans votre stratégie de paiement ?", subtitle:"Comment les exemptions s'intègrent à votre optimisation de l'authentification et de la conversion", options:[
     {text:"Nous n'utilisons pas activement les exemptions. La conformité réglementaire est la priorité", level:1},
-    {text:"Nous appliquons les exemptions TRA ou faible montant lorsque c'est possible, mais sans règles granulaires", level:2},
+    {text:"Nous appliquons les exemptions TRA aux faibles montants lorsque cela est possible, mais sans règles granulaires.", level:2},
     {text:"Nous testons différents types d'exemptions et mesurons leur impact sur les taux d'approbation", level:3},
     {text:"Nous sélectionnons dynamiquement les exemptions selon les schémas d'acceptation propres à chaque émetteur", level:4},
     {text:"Les décisions d'exemption sont pilotées par un moteur de risque et d'identité en temps réel qui s'adapte à chaque transaction", level:5},
@@ -256,7 +256,7 @@ const maturityLevels = [
 ];
 
 const industryStats = [
-  {value:"57 Md€", label:"Pertes estimées dues à l'abandon SCA la première année", source:"Étude sectorielle"},
+  {value:"57 Md€", label:"de transactions perdues à cause de la SCA lors de sa première année", source:"Étude sectorielle"},
   {value:"1 sur 4", label:"Bons clients qui abandonnent après un challenge 3DS", source:"Données sectorielles"},
   {value:"8,3 %", label:"Hausse moyenne du chiffre d'affaires grâce à l'optimisation 3DS", source:"Référentiel sectoriel"},
 ];
@@ -446,11 +446,11 @@ function Hero({onStart}) {
       <div style={{maxWidth:1200,margin:'0 auto',padding:'96px 40px 0'}}>
         <div style={{maxWidth:680,margin:'0 auto',textAlign:'center'}} className="animate-fade-up">
           <div className="eyebrow" style={{marginBottom:24}}>
-            <Icon d={icons.shieldCheck} size={14}/> Évaluation de maturité d'authentification DSP2
+            <Icon d={icons.shieldCheck} size={14}/> Le test DSP2 qui révèle vos revenus manqués
           </div>
           <h1 style={{fontSize:'clamp(38px,5vw,58px)',fontWeight:600,color:'#0a0a0a',lineHeight:1.06,marginBottom:20,letterSpacing:0}}>
-            La DSP2 vous coûte-t-elle{" "}
-            <span className="f-gradient-text">des revenus cachés ?</span>
+            Combien la DSP2 vous coûte-t-elle en{" "}
+            <span className="f-gradient-text">revenus cachés ?</span>
           </h1>
           <p style={{fontSize:16,color:'#5a6478',lineHeight:1.75,marginBottom:36,maxWidth:560,margin:'0 auto 36px'}}>
             1 bon client sur 4 abandonne après un challenge 3DS. La plupart des marchands ne voient même pas le problème, encore moins comment le résoudre. Découvrez dans quel groupe vous vous situez. Et ce que cet écart vous coûte.
@@ -463,9 +463,9 @@ function Hero({onStart}) {
           {/* Feature pills */}
           <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(180px,1fr))',gap:12,marginTop:40,maxWidth:600,margin:'40px auto 0'}}>
             {[
-              {icon:icons.dollarSign,title:'Estimation de récupération du GMV',desc:'Voyez combien de revenus Forter pourrait débloquer'},
-              {icon:icons.target,title:'Feuille de route personnalisée',desc:'Adaptée à votre panier moyen et à votre niveau de maturité'},
-              {icon:icons.layers,title:'Référentiel de maturité',desc:'Voyez où vous vous situez parmi 5 niveaux'},
+              {icon:icons.dollarSign,title:'Estimation de la valeur perdue',desc:'Calculez combien de chiffre d\'affaires Forter pourrait vous aider à débloquer concrètement.'},
+              {icon:icons.target,title:'Feuille de route personnalisée',desc:'Élaborée en fonction de votre panier moyen et de votre niveau de maturité actuel.'},
+              {icon:icons.layers,title:'Référentiel de maturité',desc:'Situez-vous parmi 5 niveaux de performance et identifiez vos axes de progression.'},
             ].map(({icon,title,desc},i) => (
               <div key={i} style={{background:'#DCEAFF',borderRadius:12,padding:'16px 18px',textAlign:'left',display:'flex',gap:12,alignItems:'flex-start'}}>
                 <div style={{width:36,height:36,borderRadius:8,background:'#fff',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
