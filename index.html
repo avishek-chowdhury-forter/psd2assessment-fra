@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Forter — Évaluation de maturité DSP2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'f-blue':    '#005de8',
+            'f-blue-h':  '#2A8BFF',
+            'f-light':   '#DCEAFF',
+            'f-black':   '#0a0a0a',
+            'f-muted':   '#5a6478',
+            'f-border':  '#e2e8f0',
+            'f-white':   '#ffffff',
+            'l1': '#3B82F6',
+            'l2': '#0D9488',
+            'l3': '#22C55E',
+            'l4': '#F97316',
+            'l5': '#005de8',
+          },
+          fontFamily: { sans: ['Poppins', 'sans-serif'] },
+        }
+      }
+    }
+  </script>
+  <style>
+    * { font-family: 'Poppins', sans-serif; }
+    html { scroll-behavior: smooth; }
+    body { -webkit-font-smoothing: antialiased; background: #ffffff; color: #0a0a0a; }
+
+    /* Animations */
+    @keyframes fade-up { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+    .animate-fade-up { animation: fade-up 0.55s ease-out forwards; }
+
+    /* Forter gradient */
+    .f-gradient-bg { background: linear-gradient(135deg, #005de8, #2A8BFF); }
+    .f-gradient-text { background: linear-gradient(135deg, #005de8, #2A8BFF); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+
+    /* AI gradient */
+    .ai-gradient-bg { background: linear-gradient(135deg, #D5C3FD, #E4E6FE); }
+
+    /* Pill button */
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: linear-gradient(135deg, #005de8, #2A8BFF);
+      color: white; font-weight: 600; font-size: 15px;
+      padding: 15px 36px; border-radius: 100px; border: none; cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+    .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-primary:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+
+    /* Outline pill button (for gradient backgrounds) */
+    .btn-outline {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: transparent; color: white; font-weight: 600; font-size: 15px;
+      padding: 14px 34px; border-radius: 100px; border: 2px solid white; cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .btn-outline:hover { background: rgba(255,255,255,0.12); transform: translateY(-1px); }
+
+    /* Cards */
+    .card { background: #fff; border: 1.5px solid #e2e8f0; border-radius: 16px; padding: 32px; }
+    .card-sm { background: #fff; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 24px; }
+
+    /* Eyebrow pill */
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #DCEAFF; color: #005de8;
+      font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 5px 14px; border-radius: 100px;
+    }
+
+    /* Quiz option */
+    .quiz-option {
+      width: 100%; text-align: left; padding: 16px 20px; border-radius: 12px;
+      transition: all 0.15s ease; cursor: pointer; border: 1.5px solid #e2e8f0;
+      background: #fff; color: #5a6478; font-size: 14px; line-height: 1.6;
+      font-family: 'Poppins', sans-serif;
+    }
+    .quiz-option:hover { border-color: #2A8BFF; background: #DCEAFF; color: #0a0a0a; }
+    .quiz-option.selected { border-color: #005de8; background: #DCEAFF; color: #0a0a0a; }
+    .quiz-option.selected .opt-radio { border-color: #005de8; background: #005de8; }
+
+    /* Radio dot */
+    .opt-radio {
+      width: 18px; height: 18px; border-radius: 50%; border: 2px solid #e2e8f0;
+      flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+      transition: all 0.15s;
+    }
+
+    /* Form inputs */
+    .f-input {
+      width: 100%; border-radius: 8px; padding: 12px 16px; font-family: 'Poppins', sans-serif;
+      font-size: 14px; border: 1.5px solid #e2e8f0; background: #f8fafc; color: #0a0a0a;
+      transition: border-color 0.15s; outline: none;
+    }
+    .f-input:focus { border-color: #005de8; background: #fff; }
+    .f-input.err { border-color: #ef4444; }
+    .f-input::placeholder { color: #9ca3af; }
+    select.f-input { appearance: none; cursor: pointer; }
+    select.f-input option { background: white; color: #0a0a0a; }
+
+    /* Progress bar */
+    .progress-track { height: 4px; border-radius: 100px; background: #e2e8f0; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 100px; background: linear-gradient(90deg, #005de8, #2A8BFF); transition: width 0.5s ease-out; }
+
+    /* Stats strip */
+    .stats-strip { background: linear-gradient(135deg, #005de8, #2A8BFF); }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 3px; }
+
+    /* Tooltip */
+    .tooltip { position: relative; display: inline-block; }
+    .tooltip-text {
+      visibility: hidden; opacity: 0; position: absolute; bottom: 130%; left: 50%;
+      transform: translateX(-50%); width: 260px; background: #0a0a0a; color: #9ca3af;
+      font-size: 12px; line-height: 1.5; border-radius: 8px; padding: 10px 14px;
+      pointer-events: none; transition: opacity 0.2s; z-index: 50;
+    }
+    .tooltip:hover .tooltip-text { visibility: visible; opacity: 1; }
+
+    /* Level colors */
+    .lc1 { color: #3B82F6; } .lbg1 { background: rgba(59,130,246,0.1); } .lb1 { border-color: #3B82F6; }
+    .lc2 { color: #0D9488; } .lbg2 { background: rgba(13,148,136,0.1); } .lb2 { border-color: #0D9488; }
+    .lc3 { color: #22C55E; } .lbg3 { background: rgba(34,197,94,0.1); } .lb3 { border-color: #22C55E; }
+    .lc4 { color: #F97316; } .lbg4 { background: rgba(249,115,22,0.1); } .lb4 { border-color: #F97316; }
+    .lc5 { color: #005de8; } .lbg5 { background: rgba(0,93,232,0.1); } .lb5 { border-color: #005de8; }
+
+    details summary::-webkit-details-marker { display: none; }
+    details summary { list-style: none; }
+
+    input[type="checkbox"] { accent-color: #005de8; }
+
+    .section-alt { background: #DCEAFF; }
+    .max-content { max-width: 1200px; margin: 0 auto; padding: 0 40px; }
+    @media (max-width: 768px) { .max-content { padding: 0 24px; } }
+
+    .calc-input {
+      border-radius: 6px; padding: 5px 8px; font-family: 'Poppins', sans-serif;
+      font-size: 13px; font-weight: 600; border: 1.5px solid #e2e8f0;
+      background: #f8fafc; color: #0a0a0a; text-align: right; outline: none; width: 72px;
+    }
+    .calc-input:focus { border-color: #005de8; background: #fff; }
+
+    /* Quiz slider */
+    .quiz-slider { width:100%; -webkit-appearance:none; height:6px; border-radius:3px; outline:none; cursor:pointer; transition:opacity 0.2s; }
+    .quiz-slider::-webkit-slider-thumb { -webkit-appearance:none; width:24px; height:24px; border-radius:50%; background:#005de8; cursor:pointer; border:3px solid #fff; box-shadow:0 2px 8px rgba(0,93,232,0.35); }
+    .quiz-slider::-moz-range-thumb { width:24px; height:24px; border-radius:50%; background:#005de8; cursor:pointer; border:3px solid #fff; box-shadow:0 2px 8px rgba(0,93,232,0.35); }
+    .quiz-slider:disabled { cursor:not-allowed; }
+  </style>
+</head>
+
+<body class="bg-white min-h-screen">
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script type="text/babel">
+const { useState, useRef, useMemo, useEffect, useCallback } = React;
+
+// ─── DATA (unchanged) ────────────────────────────────────────────────────────
+const questions = [
+  { id:1, question:"Comment votre entreprise gère-t-elle actuellement l'authentification forte du client (SCA) ?", subtitle:"Votre approche actuelle du 3DS et des décisions d'authentification", options:[
+    {text:"Nous appliquons le 3DS à toutes les transactions pour rester conformes", level:1},
+    {text:"Nous utilisons certaines exemptions, mais nous les appliquons largement à toutes les transactions", level:2},
+    {text:"Nous suivons les exemptions qui fonctionnent et mesurons les résultats avec ou sans friction", level:3},
+    {text:"Nous adaptons les stratégies d'exemption par émetteur, région et type d'appareil", level:4},
+    {text:"Nous utilisons des signaux d'identité et comportementaux en temps réel pour décider de l'authentification de façon dynamique, transaction par transaction", level:5},
+  ]},
+  { id:2, question:"Comment mesurez-vous l'impact de l'authentification sur vos taux de conversion ?", subtitle:"Visibilité sur les indicateurs de performance propres à l'authentification", options:[
+    {text:"Nous ne suivons pas actuellement d'indicateurs propres à l'authentification", level:1},
+    {text:"Nous suivons les taux globaux de réussite/échec du 3DS à un niveau agrégé", level:2},
+    {text:"Nous suivons les taux de challenge, les taux sans friction et l'abandon par flux d'authentification", level:3},
+    {text:"Nous analysons la performance d'authentification par émetteur, plage de BIN, appareil et géographie", level:4},
+    {text:"Nous corrélons les décisions d'authentification avec des scores de confiance d'identité et optimisons en temps réel", level:5},
+  ]},
+  { id:3, question:"Quel rôle jouent les exemptions SCA dans votre stratégie de paiement ?", subtitle:"Comment les exemptions s'intègrent à votre optimisation de l'authentification et de la conversion", options:[
+    {text:"Nous n'utilisons pas activement les exemptions. La conformité réglementaire est la priorité", level:1},
+    {text:"Nous appliquons les exemptions TRA ou faible montant lorsque c'est possible, mais sans règles granulaires", level:2},
+    {text:"Nous testons différents types d'exemptions et mesurons leur impact sur les taux d'approbation", level:3},
+    {text:"Nous sélectionnons dynamiquement les exemptions selon les schémas d'acceptation propres à chaque émetteur", level:4},
+    {text:"Les décisions d'exemption sont pilotées par un moteur de risque et d'identité en temps réel qui s'adapte à chaque transaction", level:5},
+  ]},
+
+  { id:5, question:"Qu'est-ce qui décrit le mieux votre stack technologique d'authentification ?", subtitle:"Les outils et plateformes qui pilotent vos décisions d'authentification", options:[
+    {text:"Nous nous appuyons sur la configuration 3DS par défaut de notre PSP, sans personnalisation", level:1},
+    {text:"Nous avons configuré des règles d'exemption de base avec notre PSP ou notre passerelle", level:2},
+    {text:"Nous utilisons une solution 3DS dédiée avec des tableaux de bord de reporting et d'analyse", level:3},
+    {text:"Nous optimisons les flux d'authentification par émetteur, appareil et géographie à partir des données.", level:4},
+    {text:"Nous utilisons des signaux d'identité en temps réel pour décider si un client doit être soumis à un challenge.", level:5},
+  ]},
+  { id:6, question:"Quel est votre GMV annuel approximatif sur l'EEE ?", subtitle:"Sert à estimer votre potentiel de récupération de revenus — aucune saisie requise", gmvOnly:true, options:[
+    {text:"Moins de 10 M€", gmv:"under-10m", midpoint:5000000},
+    {text:"10 M€ – 50 M€", gmv:"10m-50m", midpoint:30000000},
+    {text:"50 M€ – 250 M€", gmv:"50m-250m", midpoint:150000000},
+    {text:"250 M€ – 500 M€", gmv:"250m-500m", midpoint:375000000},
+    {text:"500 M€ – 1 Md€", gmv:"500m-1bn", midpoint:750000000},
+    {text:"Plus de 1 Md€", gmv:"over-1bn", midpoint:2000000000},
+  ]},
+  { id:7, question:"Quel est votre panier moyen (AOV) habituel ?", subtitle:"Détermine les seuils d'exemption SCA applicables sous DSP2", aovOnly:true, options:[
+    {text:"Moins de 100 €",    midpoint:75,   exemptionRate:0.77, forter3dsRate:0.23},
+    {text:"100 € – 250 €",  midpoint:175,  exemptionRate:0.63, forter3dsRate:0.37},
+    {text:"250 € – 500 €",  midpoint:375,  exemptionRate:0.47, forter3dsRate:0.53},
+    {text:"500 € – 750 €",  midpoint:625,  exemptionRate:0.22, forter3dsRate:0.78},
+    {text:"750 € – 1 000 €",midpoint:875,  exemptionRate:0.02, forter3dsRate:0.98},
+    {text:"Plus de 1 000 €",  midpoint:1500, exemptionRate:0.00, forter3dsRate:1.00},
+  ]},
+  { id:8, question:"Quel pourcentage de votre trafic EEE est payé par carte ?", subtitle:"Les transactions par carte sont soumises à l'authentification forte du client de la DSP2", sliderQuestion:true, sliderType:"cardTraffic", defaultValue:70, unit:"%", hint:"~70 % est la moyenne européenne" },
+  { id:9, question:"Quel est votre taux de challenge 3DS actuel ?", subtitle:"La part des transactions par carte qui déclenchent actuellement un challenge 3DS", sliderQuestion:true, sliderType:"challengeRate", defaultValue:36, unit:"%", allowUnknown:true, hint:"La moyenne du secteur est d'environ 36 %" },
+];
+
+const maturityLevels = [
+  { level:1, name:"Mode conformité", tagline:"3DS appliqué largement pour satisfaire aux exigences de la DSP2", color:"#3B82F6", colorClass:"lc1", bgClass:"lbg1", borderClass:"lb1",
+    description:"Votre stratégie d'authentification est dictée par la conformité. Le 3DS est appliqué largement à toutes les transactions, et votre PSP prend la plupart des décisions d'authentification. Vous respectez les exigences réglementaires, mais les challenges inutiles créent une friction qui érode silencieusement la conversion.",
+    characteristics:["3DS appliqué par défaut à toutes ou presque toutes les transactions","Dépendance aux réglages par défaut du PSP pour l'authentification","Visibilité limitée sur l'abandon propre à l'authentification","Aucune stratégie active de gestion des exemptions"],
+    revenueImpact:"Les marchands à ce niveau perdent généralement de 2 à 3,5 % de conversion à cause d'une friction d'authentification inutile. Avec des taux d'abandon du 3DS supérieurs à 40 % sur certains marchés, la fuite de revenus cachée peut être considérable.",
+    improvements:["Mettre en place des exemptions d'analyse du risque de transaction (TRA) pour les transactions à faible risque","Distinguer dans le reporting l'abandon dû à l'authentification de l'abandon de paiement général","Comparer votre taux de challenge aux moyennes du secteur (moyenne mondiale : 36 %)","Identifier vos 5 principaux émetteurs par volume et suivre leurs taux de réussite d'authentification"],
+    stats:[{label:"Taux de challenge typique", value:"100 %"},{label:"Revenus à risque", value:"2 à 3,5 %"},{label:"Visibilité authentification", value:"Minimale"}] },
+  { level:2, name:"Sensibilisation aux exemptions", tagline:"Exemptions SCA utilisées pour réduire l'authentification inutile", color:"#0D9488", colorClass:"lc2", bgClass:"lbg2", borderClass:"lb2",
+    description:"Vous avez commencé à utiliser des exemptions SCA comme la TRA et le faible montant pour éviter les challenges inutiles. Toutefois, votre stratégie n'est pas encore pilotée par les données. Les exemptions sont appliquées largement plutôt qu'optimisées par transaction, émetteur ou marché.",
+    characteristics:["Des exemptions SCA de base (TRA, faible montant) sont en place","Une certaine conscience de l'impact de l'authentification sur la conversion","Stratégie d'exemption pas encore adaptée au comportement des émetteurs","Taux de challenge réduits mais pas systématiquement optimisés"],
+    revenueImpact:"Vous récupérez probablement une partie de la « taxe de conversion », mais sans optimisation au niveau de l'émetteur, les taux de rejet des exemptions peuvent rester élevés. Certains émetteurs rejettent plus de 30 % des demandes d'exemption.",
+    improvements:["Suivre les taux d'acceptation des exemptions par émetteur et par marché","Mettre en place des exemptions bénéficiaire de confiance pour les clients récurrents","Commencer à segmenter les KPI d'authentification : taux de réussite, taux de challenge, abandon","Surveiller séparément la performance d'authentification mobile et ordinateur"],
+    stats:[{label:"Taux de challenge typique", value:"40 à 60 %"},{label:"Adoption des exemptions", value:"Basique"},{label:"Visibilité par émetteur", value:"Limitée"}] },
+  { level:3, name:"Mesure de l'authentification", tagline:"Les marchands suivent les KPI d'authentification et les résultats des challenges", color:"#22C55E", colorClass:"lc3", bgClass:"lbg3", borderClass:"lb3",
+    description:"Vous mesurez l'authentification comme une discipline de performance à part entière. Des indicateurs clés comme le taux de challenge, la réussite d'authentification et l'abandon sont suivis séparément. Vous disposez de la base de données nécessaire ; il faut maintenant agir au niveau de l'émetteur et du marché.",
+    characteristics:["KPI d'authentification suivis séparément de la conversion générale","Taux de challenge, taux de réussite et abandon mesurés","Données utilisées pour ajuster la stratégie d'exemption","Début d'identification des écarts de performance par émetteur"],
+    revenueImpact:"Avec une mesure adéquate en place, vous pouvez désormais quantifier la « taxe de conversion ». La plupart des marchands à ce niveau découvrent un potentiel de récupération de conversion supplémentaire de 1 à 2 % grâce à l'optimisation par émetteur et par appareil.",
+    improvements:["Élaborer des tableaux de bord d'authentification par émetteur pour les 20 principaux émetteurs","Créer des stratégies d'authentification spécifiques par appareil (SDK mobile vs redirection navigateur)","Établir des SLA de performance d'authentification par marché","Mettre en place une détection des anomalies pour les changements soudains de comportement des émetteurs"],
+    stats:[{label:"Taux de challenge typique", value:"25 à 40 %"},{label:"Suivi des KPI", value:"Complet"},{label:"Optimisation", value:"Réactive"}] },
+  { level:4, name:"Optimisation par émetteur", tagline:"Résultats d'authentification analysés par émetteur, appareil et géographie", color:"#F97316", colorClass:"lc4", bgClass:"lbg4", borderClass:"lb4",
+    description:"Vous optimisez activement les flux d'authentification en fonction du comportement des émetteurs, du type d'appareil et des schémas géographiques. Les exemptions sont ajustées dynamiquement selon les taux d'acceptation, et vous bénéficiez d'une forte visibilité sur l'ensemble du parcours d'authentification.",
+    characteristics:["Performance d'authentification suivie activement au niveau de l'émetteur","Stratégies d'exemption adaptées par émetteur et par marché","Flux d'authentification spécifiques par appareil (optimisés pour mobile)","Surveillance en temps réel et détection des anomalies en place"],
+    revenueImpact:"Les marchands à ce niveau atteignent généralement des taux de réussite d'authentification supérieurs à 85 % (contre 79 % en moyenne mondiale) et récupèrent des revenus importants grâce à une gestion précise des exemptions.",
+    improvements:["Intégrer les signaux d'identité client dans les décisions d'authentification","Passer d'une sélection d'exemptions par règles à une sélection pilotée par l'IA","Construire des modèles prédictifs du comportement d'authentification des émetteurs","Mettre en place une authentification sans friction pilotée par l'identité pour les clients connus"],
+    stats:[{label:"Taux de challenge typique", value:"15 à 25 %"},{label:"Taux de réussite auth.", value:"85 %+"},{label:"Optimisation", value:"Proactive"}] },
+  { level:5, name:"Authentification pilotée par l'identité", tagline:"Les signaux d'identité comportementaux déterminent quand l'authentification est requise", color:"#005de8", colorClass:"lc5", bgClass:"lbg5", borderClass:"lb5",
+    description:"Vous avez atteint le sommet de l'optimisation de l'authentification. La décision de soumettre à un challenge repose sur le degré de connaissance du client — signaux comportementaux, historique de transactions et intelligence d'identité — et pas uniquement sur le profil de risque d'une transaction isolée. L'authentification est invisible pour les clients de confiance.",
+    characteristics:["L'intelligence d'identité pilote les décisions d'authentification","Les signaux comportementaux déterminent la nécessité d'un challenge en temps réel","Expérience quasiment sans friction pour les clients connus et de confiance","Optimisation continue sur l'ensemble des émetteurs, appareils et marchés"],
+    revenueImpact:"Les leaders au niveau 5 atteignent des taux de réussite d'authentification supérieurs à 90 % avec une friction client minimale. La « taxe de conversion » est pratiquement éliminée, récupérant tout le potentiel de revenus que laissent de côté les approches purement axées sur la conformité.",
+    improvements:["Vous êtes en tête du marché. Continuez à affiner vos modèles d'identité avec de nouveaux signaux de données.","Anticipez les exigences de la DSP3 et les normes d'authentification émergentes.","Diffusez les bonnes pratiques dans toute votre organisation pour conserver votre avantage concurrentiel.","Explorez l'authentification du commerce agentique comme prochaine frontière."],
+    stats:[{label:"Taux de challenge typique", value:"<15 %"},{label:"Taux de réussite auth.", value:"90 %+"},{label:"Optimisation", value:"Pilotée par l'IA"}] },
+];
+
+const industryStats = [
+  {value:"57 Md€", label:"Pertes estimées dues à l'abandon SCA la première année", source:"Étude sectorielle"},
+  {value:"1 sur 4", label:"Bons clients qui abandonnent après un challenge 3DS", source:"Données sectorielles"},
+  {value:"8,3 %", label:"Hausse moyenne du chiffre d'affaires grâce à l'optimisation 3DS", source:"Référentiel sectoriel"},
+];
+
+const AOV_BRACKETS = [
+  {label:"Moins de 100 €",  midpoint:75,   exemptionRate:0.77, forter3dsRate:0.23},
+  {label:"100 € – 250 €", midpoint:175,  exemptionRate:0.63, forter3dsRate:0.37},
+  {label:"250 € – 500 €", midpoint:375,  exemptionRate:0.47, forter3dsRate:0.53},
+  {label:"500 € – 750 €", midpoint:625,  exemptionRate:0.22, forter3dsRate:0.78},
+  {label:"750 € – 1 000 €",midpoint:875, exemptionRate:0.02, forter3dsRate:0.98},
+  {label:"Plus de 1 000 €", midpoint:1500, exemptionRate:0.00, forter3dsRate:1.00},
+];
+
+const ALL_CHALLENGE_BRACKETS = [
+  {label:"0 % à 20 %",low:0.00,high:0.20,midpoint:0.10},
+  {label:"20 % à 40 %",low:0.20,high:0.40,midpoint:0.30},
+  {label:"40 % à 60 %",low:0.40,high:0.60,midpoint:0.50},
+  {label:"60 % à 80 %",low:0.60,high:0.80,midpoint:0.70},
+  {label:"80 % à 100 %",low:0.80,high:1.00,midpoint:0.90},
+  {label:"Je ne sais pas",low:0,high:1,midpoint:1.00},
+];
+
+const CARD_TRAFFIC_BRACKETS = [
+  {label:"Moins de 40 %",midpoint:0.35},
+  {label:"40 % à 50 %",midpoint:0.45},
+  {label:"50 % à 60 %",midpoint:0.55},
+  {label:"60 % à 70 %",midpoint:0.65},
+  {label:"70 % à 80 %",midpoint:0.75},
+  {label:"80 % à 90 %",midpoint:0.85},
+  {label:"90 % à 100 %",midpoint:0.95},
+  {label:"Je ne sais pas",midpoint:0.70},
+];
+
+const COMPANY_SIZES = ["1 à 50 employés","51 à 200 employés","201 à 1 000 employés","1 001 à 5 000 employés","Plus de 5 000 employés"];
+const VERTICALS = ["Mode, accessoires et beauté","Biens numériques / Internet","Produits électroniques","Alimentation et boissons","Distribution de détail","Services (dont financiers)","Voyage","Autre"];
+
+function getCurrencySymbol() {
+  return "€";
+}
+function getGmvOptions(symbol) {
+  return [`1 M${symbol} à 10 M${symbol}`,`10 M${symbol} à 50 M${symbol}`,`50 M${symbol} à 100 M${symbol}`,`100 M${symbol} à 250 M${symbol}`,`250 M${symbol} à 500 M${symbol}`,`500 M${symbol} à 1 Md${symbol}`,`1 Md${symbol} à 5 Md${symbol}`,`5 Md${symbol} à 10 Md${symbol}`,`10 Md${symbol} à 20 Md${symbol}`,`Plus de 20 Md${symbol}`];
+}
+function getChallengeRateBrackets(aovLabel) {
+  const aov = AOV_BRACKETS.find(b => b.label === aovLabel);
+  if (!aov) return ALL_CHALLENGE_BRACKETS;
+  const minRate = aov.forter3dsRate;
+  return ALL_CHALLENGE_BRACKETS.filter(b => b.label === "Je ne sais pas" || b.high > minRate);
+}
+function getSuggestedChallengeRate(aovLabel) {
+  const aov = AOV_BRACKETS.find(b => b.label === aovLabel);
+  if (!aov) return "";
+  const floor = aov.forter3dsRate;
+  if (floor >= 0.60) return "80% to 100%";
+  if (floor >= 0.40) return "60% to 80%";
+  return "40% to 60%";
+}
+function getChallengeRatesByLevel(forter3dsRate) {
+  if (forter3dsRate == null) return {1:"100%",2:"40 to 60%",3:"25 to 40%",4:"15 to 25%",5:"<15%"};
+  const floor = forter3dsRate, ceiling = 1.0, span = ceiling - floor;
+  const l4 = floor+span*0.15, l3 = floor+span*0.35, l2 = floor+span*0.60, l1 = floor+span*0.85;
+  const fmt = v => `${Math.round(v*100)}%`;
+  return {1:"100%",2:`${fmt(l2)} to ${fmt(l1)}`,3:`${fmt(l3)} to ${fmt(l2)}`,4:`${fmt(l4)} to ${fmt(l3)}`,5:`<${fmt(l4)}`};
+}
+function parseGmvMidpoint(gmvLabel) {
+  const match = gmvLabel.match(/^([^\d]+)\s*/);
+  const currency = match ? match[1].trim() : "€";
+  if (gmvLabel.includes("20bn+")) return {value:25_000_000_000,currency};
+  if (gmvLabel.includes("10bn to 20bn")) return {value:15_000_000_000,currency};
+  if (gmvLabel.includes("5bn to 10bn")) return {value:7_500_000_000,currency};
+  if (gmvLabel.includes("1bn to 5bn")) return {value:3_000_000_000,currency};
+  if (gmvLabel.includes("500m to 1bn")) return {value:750_000_000,currency};
+  if (gmvLabel.includes("250m to 500m")) return {value:375_000_000,currency};
+  if (gmvLabel.includes("100m to 250m")) return {value:175_000_000,currency};
+  if (gmvLabel.includes("50m to 100m")) return {value:75_000_000,currency};
+  if (gmvLabel.includes("10m to 50m")) return {value:30_000_000,currency};
+  return {value:5_500_000,currency};
+}
+function calculateRevenueDirect(totalGmv, forterExemptionRate, currentChallengeRate, cardTrafficPct, currency) {
+  const psd2Gmv = totalGmv * cardTrafficPct;
+  const ABANDONMENT_LOW = 0.15, ABANDONMENT_HIGH = 0.25;
+  const currentLostLow = psd2Gmv * currentChallengeRate * ABANDONMENT_LOW;
+  const currentLostHigh = psd2Gmv * currentChallengeRate * ABANDONMENT_HIGH;
+  const forterEffectiveRate = currentChallengeRate * (1 - forterExemptionRate);
+  const forterRemainingLow = psd2Gmv * forterEffectiveRate * ABANDONMENT_LOW;
+  const forterRemainingHigh = psd2Gmv * forterEffectiveRate * ABANDONMENT_HIGH;
+  const recoveredLow = currentLostLow - forterRemainingLow;
+  const recoveredHigh = currentLostHigh - forterRemainingHigh;
+  return {totalGmv,cardTrafficPct,psd2Gmv,currentChallengeRate,forterExemptionRate,currentLostLow,currentLostHigh,recoveredLow,recoveredHigh,forterRemainingLow,forterRemainingHigh,currency};
+}
+function getInitialValues(gmvMidpoint, exemptionRate, cardTrafficPct, challengeRatePct) {
+  if (!gmvMidpoint) return null;
+  const cr = challengeRatePct === -1 ? 70 : (challengeRatePct ?? 50);
+  return {gmv:gmvMidpoint, cardTraffic:cardTrafficPct ?? 70, challengeRate:cr, exemptionRate:exemptionRate ?? 0.5, currency:'€'};
+}
+function formatCurrency(value, symbol) {
+  if (value >= 1_000_000_000) return `${(value/1_000_000_000).toFixed(1).replace('.',',')} Md${symbol}`;
+  if (value >= 1_000_000) return `${(value/1_000_000).toFixed(1).replace('.',',')} M${symbol}`;
+  if (value >= 1_000) return `${(value/1_000).toFixed(0)} k${symbol}`;
+  return `${value.toFixed(0)} ${symbol}`;
+}
+function formatGmvInput(value) {
+  if (value >= 1_000_000_000) return `${(value/1_000_000_000).toFixed(1)}`;
+  if (value >= 1_000_000) return `${(value/1_000_000).toFixed(0)}`;
+  return `${value}`;
+}
+function gmvSuffix(value) {
+  if (value >= 1_000_000_000) return "Md";
+  if (value >= 1_000_000) return "M";
+  return "";
+}
+function parseGmvInput(text, currentRaw) {
+  const cleaned = text.replace(/,/g, ".").replace(/[^0-9.]/g, "");
+  const num = parseFloat(cleaned);
+  if (isNaN(num) || num <= 0) return currentRaw;
+  if (currentRaw >= 1_000_000_000) return num * 1_000_000_000;
+  if (currentRaw >= 1_000_000) return num * 1_000_000;
+  return num;
+}
+
+// ─── ICONS ───────────────────────────────────────────────────────────────────
+const Icon = ({d, size=20, className="", style={}}) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={style}>
+    {Array.isArray(d) ? d.map((path,i) => <path key={i} d={path}/>) : <path d={d}/>}
+  </svg>
+);
+const icons = {
+  arrowRight: "M5 12h14M12 5l7 7-7 7",
+  chevronLeft: "M15 18l-6-6 6-6",
+  chevronRight: "M9 18l6-6-6-6",
+  chevronDown: "M6 9l6 6 6-6",
+  checkCircle: ["M22 11.08V12a10 10 0 1 1-5.93-9.14","M22 4 12 14.01l-3-3"],
+  shieldCheck: ["M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z","M9 12l2 2 4-4"],
+  trendingUp: "M23 6l-9.5 9.5-5-5L1 18",
+  barChart: ["M18 20V10","M12 20V4","M6 20v-6"],
+  dollarSign: ["M12 1v22","M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"],
+  target: ["M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z","M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12z","M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"],
+  layers: ["M12 2L2 7l10 5 10-5-10-5z","M2 17l10 5 10-5","M2 12l10 5 10-5"],
+  lock: ["M19 11H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2z","M7 11V7a5 5 0 0 1 10 0v4"],
+  alertTriangle: ["M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z","M12 9v4","M12 17h.01"],
+  lightbulb: ["M9 21h6","M12 3a6 6 0 0 1 6 6c0 2.22-1.21 4.16-3 5.2V17H9v-2.8C7.21 13.16 6 11.22 6 9a6 6 0 0 1 6-6z"],
+  zap: "M13 2L3 14h9l-1 8 10-12h-9l1-8z",
+  externalLink: ["M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6","M15 3h6v6","M10 14L21 3"],
+  messageCircle: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z",
+  shield: ["M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"],
+  fileSearch: ["M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z","M14 2v6h6","M12 18a3 3 0 1 0 0-6 3 3 0 0 0 0 6z","M20 20l-2.5-2.5"],
+  brain: ["M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96-.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-1.16z","M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96-.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-1.16z"],
+  info: ["M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z","M12 16v-4","M12 8h.01"],
+  check: "M20 6L9 17l-5-5",
+};
+
+// ─── HEADER ──────────────────────────────────────────────────────────────────
+function Header() {
+  return (
+    <header style={{position:'fixed',top:0,left:0,right:0,zIndex:50,background:'rgba(255,255,255,0.92)',backdropFilter:'blur(20px)',borderBottom:'1px solid #e2e8f0'}}>
+      <div style={{maxWidth:1200,margin:'0 auto',padding:'0 40px',height:64,display:'flex',alignItems:'center',justifyContent:'space-between'}}>
+        <a href="./" style={{display:'flex',alignItems:'center',textDecoration:'none'}}>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 270 48.62" height="26" aria-label="Forter">
+            <defs><style>{`.cls-1{fill:#005de8;}`}</style></defs>
+            <g><g>
+              <polygon className="cls-1" points="172.25 1.67 132.16 1.67 130.88 12.77 144.59 12.77 140.62 47.37 153.29 47.37 157.26 12.77 170.97 12.77 172.25 1.67"/>
+              <polygon className="cls-1" points="185 29.35 206.94 29.35 208.08 19.36 186.14 19.36 186.94 12.44 211.16 12.44 212.4 1.67 175.64 1.67 170.39 47.37 207.48 47.37 208.71 36.6 184.16 36.6 185 29.35"/>
+              <path className="cls-1" d="M252.33,6.63c-2.71-3.14-7.33-5-14.32-5H216.4l-5.25,45.7h12.67l1.59-13.84H231l7.61,13.84H253.2l-9.08-15.93c6-2.42,10.21-7,11-14v-.13C255.67,12.77,254.7,9.24,252.33,6.63Zm-10,11.42,0,.13c-.38,3.33-3.1,5.42-7.41,5.42h-8.36l1.27-11h8.29C240.34,12.64,242.74,14.46,242.33,18.05Z"/>
+              <path className="cls-1" d="M60.07,39.78a26.21,26.21,0,0,0,3.45-4.91,19.16,19.16,0,0,0,2-5.31,12.26,12.26,0,0,0-.07-5.87,7.78,7.78,0,0,0-3.7-4.62A12.11,12.11,0,0,0,54,18a23.71,23.71,0,0,0-9.2,3.65c-.87.56-1.7,1.17-2.51,1.81a1.91,1.91,0,0,0-.51.85c-.13.75-.24,1.5-.31,2.25v0c0,.27.07,1.19.53.74l.07-.06a23.84,23.84,0,0,1,3.75-3A18.44,18.44,0,0,1,53,21.4a9.37,9.37,0,0,1,6,.84,6,6,0,0,1,2.87,3.6,9.5,9.5,0,0,1,.06,4.56,15.21,15.21,0,0,1-1.54,4.12,20.86,20.86,0,0,1-2.68,3.82,23.92,23.92,0,0,1-3.1,2.93,23.24,23.24,0,0,1-3.25,2.12,18.16,18.16,0,0,1-2.43,1.08h0s-.87.39-.44.86a14.1,14.1,0,0,0,1.75,1.18,1.83,1.83,0,0,0,1.69-.23,28.61,28.61,0,0,0,4.18-2.73A29.12,29.12,0,0,0,60.07,39.78Z"/>
+              <path className="cls-1" d="M75.43,2.12c-5.4-3.08-12-2.69-18,.41h0l-.13.07c-.57.34.14.33.14.33h0c5-1,9.78-1.44,15.22,1,6.6,3.18,9.44,10.21,10.63,15.89h0s.62,1.42,1.06.05C84.48,12.29,81.39,5.5,75.43,2.12Z"/>
+              <path className="cls-1" d="M70.93,6.57c-4.87-2.64-12.6-1.78-18.43-.33a3.63,3.63,0,0,0-1.23.67c-.55.52-1.09,1-1.61,1.62-.08.11-.61.8.1.61h0c6.31-1.77,14-2.43,18.45,0,6.47,3.54,8.34,9.83,8,16.6s-3.1,13.43-6.9,19.16h0s-.28.69.24.4a25.44,25.44,0,0,0,3-2.1,19,19,0,0,0,1.31-1.66,36.32,36.32,0,0,0,5.9-18C79.94,16.46,77.64,10.2,70.93,6.57Z"/>
+              <path className="cls-1" d="M72.59,27.35a17.51,17.51,0,0,0-.42-8A11.39,11.39,0,0,0,67.1,13c-3-1.86-7-2.28-10.59-1.94a33.69,33.69,0,0,0-11,3.16l-.06.1c-.26.46-.52.93-.76,1.41l-.06.12c-.11.21-.2.43-.3.64s-.17.71.57.36h0a30.06,30.06,0,0,1,9.78-3c3.18-.35,6.68,0,9.35,1.63a9.87,9.87,0,0,1,4.41,5.66,16,16,0,0,1,.26,7.29,26.5,26.5,0,0,1-2.24,7,38.92,38.92,0,0,1-4.26,7,46.68,46.68,0,0,1-4.81,5.34h0l-.08.06-.39.38c-.16.19-.23.38,0,.43a18.4,18.4,0,0,0,2.23,0v0A2.31,2.31,0,0,0,60.61,48a49.68,49.68,0,0,0,4.88-5.39A41,41,0,0,0,70.18,35,27.93,27.93,0,0,0,72.59,27.35Z"/>
+              <path className="cls-1" d="M51.73,39.8A15.65,15.65,0,0,0,54,38.33a16.7,16.7,0,0,0,2.16-2A14.7,14.7,0,0,0,58,33.64a11,11,0,0,0,1.07-2.86,6.79,6.79,0,0,0,0-3.17,4.24,4.24,0,0,0-2-2.5,6.54,6.54,0,0,0-4.19-.58,12.81,12.81,0,0,0-5,2,15.89,15.89,0,0,0-4.07,3.76,13,13,0,0,0-1.32,2.16,9.55,9.55,0,0,0-.7,1.83c0,.1-.06.2-.08.3a7.48,7.48,0,0,0,0,3.26,4.37,4.37,0,0,0,1.27,2.13,4.31,4.31,0,0,0,1.41.86,2.74,2.74,0,0,0,.4.15,7,7,0,0,0,2.32.25,9.37,9.37,0,0,0,2.34-.43A12.74,12.74,0,0,0,51.73,39.8ZM46.6,38.26a3.22,3.22,0,0,1-1.21-.68,2.89,2.89,0,0,1-.85-1.43,4.87,4.87,0,0,1,0-2.18,7.19,7.19,0,0,1,.52-1.43A9.11,9.11,0,0,1,46,31.09a10.61,10.61,0,0,1,2.73-2.52A8.47,8.47,0,0,1,52,27.26a4.3,4.3,0,0,1,2.81.39,2.88,2.88,0,0,1,1.34,1.67,4.47,4.47,0,0,1,0,2.12,6.94,6.94,0,0,1-.71,1.92,9.51,9.51,0,0,1-1.25,1.78,10.38,10.38,0,0,1-1.45,1.36,9.58,9.58,0,0,1-1.51,1,8.27,8.27,0,0,1-1.56.65,6.91,6.91,0,0,1-1.56.28A4.79,4.79,0,0,1,46.6,38.26Z"/>
+              <path className="cls-1" d="M50.75,34.89a3.76,3.76,0,0,0,.68-.44,4.62,4.62,0,0,0,.64-.61,3.91,3.91,0,0,0,.56-.79A3.37,3.37,0,0,0,53,32.2a2,2,0,0,0,0-1,1.28,1.28,0,0,0-.6-.75,1.76,1.76,0,0,0-.91-.2,1.66,1.66,0,0,0-.32,0,4,4,0,0,0-1.49.58A5,5,0,0,0,48.41,32a3.59,3.59,0,0,0-.4.64,3.07,3.07,0,0,0-.23.64,2.12,2.12,0,0,0,0,1,1.22,1.22,0,0,0,.37.64,1.43,1.43,0,0,0,.55.31,2.15,2.15,0,0,0,.67.07,2.79,2.79,0,0,0,.7-.13A3.48,3.48,0,0,0,50.75,34.89Z"/>
+              <polygon className="cls-1" points="16.64 12.77 40.54 12.77 41.81 1.67 5.25 1.67 0 47.37 12.67 47.37 14.54 31.05 36.15 31.05 37.36 20.54 15.75 20.54 16.64 12.77"/>
+              <path className="cls-1" d="M126.16,6.63c-2.71-3.14-7.33-5-14.32-5H90.23L85,47.37H97.65l1.59-13.84h5.55l7.62,13.84H127L118,31.44c6-2.42,10.21-7,11-14l0-.13C129.5,12.77,128.54,9.24,126.16,6.63Zm-10,11.42,0,.13c-.38,3.33-3.1,5.42-7.41,5.42h-8.36l1.26-11h8.29C114.18,12.64,116.58,14.46,116.17,18.05Z"/>
+              <path className="cls-1" d="M266,8.34a1.78,1.78,0,0,0,.52-.28,1.86,1.86,0,0,0,.48-.52,1.72,1.72,0,0,0,.26-.78,1.4,1.4,0,0,0-.41-1.25,1.75,1.75,0,0,0-1.21-.46h-2.26l-.63,5.51h.9l.24-2.11h.81l1.15,2.11h1.1l-1.19-2.15Zm.34-1.58a.85.85,0,0,1-.35.61,1.06,1.06,0,0,1-.64.24H264l.2-1.75h1.36a.85.85,0,0,1,.58.25A.73.73,0,0,1,266.31,6.76Z"/>
+              <path className="cls-1" d="M269.79,5.8a4.36,4.36,0,0,0-.91-1.65,4.14,4.14,0,0,0-1.52-1.1,4.81,4.81,0,0,0-2-.41,5.42,5.42,0,0,0-2.07.41,6.13,6.13,0,0,0-3.08,2.75,5.74,5.74,0,0,0-.64,2,5,5,0,0,0,.17,2,4.56,4.56,0,0,0,.93,1.65,4.37,4.37,0,0,0,1.52,1.11,4.69,4.69,0,0,0,2,.4,5.54,5.54,0,0,0,2.08-.4A5.89,5.89,0,0,0,268,11.5a6.32,6.32,0,0,0,1.3-1.65,5.54,5.54,0,0,0,.63-2A4.72,4.72,0,0,0,269.79,5.8Zm-.68,2a4.52,4.52,0,0,1-.53,1.68A5,5,0,0,1,266,11.82a4.43,4.43,0,0,1-1.72.34,3.88,3.88,0,0,1-1.66-.34,3.58,3.58,0,0,1-2-2.31,3.91,3.91,0,0,1-.14-1.68A4.45,4.45,0,0,1,261,6.14a5.09,5.09,0,0,1,2.56-2.31,4.65,4.65,0,0,1,1.74-.34,4.09,4.09,0,0,1,1.65.34,3.61,3.61,0,0,1,1.27.93A3.67,3.67,0,0,1,269,6.14,4.14,4.14,0,0,1,269.11,7.83Z"/>
+            </g></g>
+          </svg>
+        </a>
+        <span className="eyebrow" style={{fontSize:10}}>Évaluation de maturité DSP2</span>
+      </div>
+    </header>
+  );
+}
+
+// ─── HERO ────────────────────────────────────────────────────────────────────
+function Hero({onStart}) {
+  return (
+    <section style={{background:'#ffffff',paddingTop:48}}>
+      {/* Eyebrow + headline block */}
+      <div style={{maxWidth:1200,margin:'0 auto',padding:'96px 40px 0'}}>
+        <div style={{maxWidth:680,margin:'0 auto',textAlign:'center'}} className="animate-fade-up">
+          <div className="eyebrow" style={{marginBottom:24}}>
+            <Icon d={icons.shieldCheck} size={14}/> Évaluation de maturité d'authentification DSP2
+          </div>
+          <h1 style={{fontSize:'clamp(38px,5vw,58px)',fontWeight:600,color:'#0a0a0a',lineHeight:1.06,marginBottom:20,letterSpacing:0}}>
+            La DSP2 vous coûte-t-elle{" "}
+            <span className="f-gradient-text">des revenus cachés ?</span>
+          </h1>
+          <p style={{fontSize:16,color:'#5a6478',lineHeight:1.75,marginBottom:36,maxWidth:560,margin:'0 auto 36px'}}>
+            1 bon client sur 4 abandonne après un challenge 3DS. La plupart des marchands ne voient même pas le problème, encore moins comment le résoudre. Découvrez dans quel groupe vous vous situez. Et ce que cet écart vous coûte.
+          </p>
+          <button onClick={onStart} className="btn-primary" style={{fontSize:16,marginBottom:12}}>
+            Faire l'évaluation <Icon d={icons.arrowRight} size={18}/>
+          </button>
+          <p style={{color:'#5a6478',fontSize:13,marginTop:12}}>9 questions · 3 minutes</p>
+
+          {/* Feature pills */}
+          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(180px,1fr))',gap:12,marginTop:40,maxWidth:600,margin:'40px auto 0'}}>
+            {[
+              {icon:icons.dollarSign,title:'Estimation de récupération du GMV',desc:'Voyez combien de revenus Forter pourrait débloquer'},
+              {icon:icons.target,title:'Feuille de route personnalisée',desc:'Adaptée à votre panier moyen et à votre niveau de maturité'},
+              {icon:icons.layers,title:'Référentiel de maturité',desc:'Voyez où vous vous situez parmi 5 niveaux'},
+            ].map(({icon,title,desc},i) => (
+              <div key={i} style={{background:'#DCEAFF',borderRadius:12,padding:'16px 18px',textAlign:'left',display:'flex',gap:12,alignItems:'flex-start'}}>
+                <div style={{width:36,height:36,borderRadius:8,background:'#fff',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+                  <Icon d={icon} size={17} style={{color:'#005de8'}}/>
+                </div>
+                <div>
+                  <p style={{color:'#0a0a0a',fontSize:13,fontWeight:600,lineHeight:1.3,marginBottom:3}}>{title}</p>
+                  <p style={{color:'#5a6478',fontSize:12,lineHeight:1.5}}>{desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Stats strip */}
+      <div className="stats-strip" style={{marginTop:64,padding:'48px 40px'}}>
+        <div style={{maxWidth:1200,margin:'0 auto'}}>
+          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))',gap:0}}>
+            {industryStats.map((stat,i) => (
+              <div key={i} style={{
+                textAlign:'center',padding:'0 24px',
+                borderRight: i < industryStats.length-1 ? '1px solid rgba(255,255,255,0.2)' : 'none',
+              }}>
+                <div style={{fontSize:'clamp(28px,3.5vw,48px)',fontWeight:600,color:'#fff',lineHeight:1.1,marginBottom:6}}>{stat.value}</div>
+                <div style={{fontSize:13,color:'rgba(255,255,255,0.75)',lineHeight:1.4,marginBottom:4}}>{stat.label}</div>
+                <div style={{fontSize:11,color:'rgba(255,255,255,0.5)'}}>{stat.source}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Source line */}
+      <div style={{background:'#fff',padding:'20px 40px',textAlign:'center',borderBottom:'1px solid #e2e8f0'}}>
+        <p style={{color:'#5a6478',fontSize:13}}>D'après les données de Forter, la BCE, l'ABE, Stripe et le MRC</p>
+      </div>
+    </section>
+  );
+}
+
+// ─── QUIZ ────────────────────────────────────────────────────────────────────
+function Quiz({onComplete, onBack}) {
+  const total = questions.length;
+  const [current, setCurrent] = useState(0);
+  const [answers, setAnswers] = useState(() => {
+    const init = {};
+    questions.forEach((q, i) => { if (q.sliderQuestion) init[i] = q.defaultValue; });
+    return init;
+  });
+  const advanceTimer = useRef(null);
+  const answersRef = useRef(answers);
+  answersRef.current = answers;
+  const q = questions[current];
+  const progress = ((current+1)/total)*100;
+  const allAnswered = Object.keys(answers).length === total;
+  const currentAnswered = current in answers;
+
+  const selectOption = useCallback((value) => {
+    setAnswers(prev => ({...prev,[current]:value}));
+    if (current < total-1) {
+      if (advanceTimer.current) clearTimeout(advanceTimer.current);
+      advanceTimer.current = setTimeout(() => {
+        advanceTimer.current = null;
+        setCurrent(c => Math.min(c+1,total-1));
+      }, 350);
+    }
+  }, [current, total]);
+
+  function goBack() {
+    if (advanceTimer.current) clearTimeout(advanceTimer.current);
+    if (current > 0) setCurrent(c => c-1);
+    else onBack();
+  }
+  function goForward() {
+    if (advanceTimer.current) clearTimeout(advanceTimer.current);
+    if (current < total-1 && currentAnswered) setCurrent(c => c+1);
+  }
+  function handleSubmit() {
+    const latest = answersRef.current;
+    if (Object.keys(latest).length === total) {
+      const gmvIdx    = questions.findIndex(q => q.gmvOnly);
+      const aovIdx    = questions.findIndex(q => q.aovOnly);
+      const cardIdx   = questions.findIndex(q => q.sliderType === "cardTraffic");
+      const crIdx     = questions.findIndex(q => q.sliderType === "challengeRate");
+      const scored    = questions.map((_,i) => latest[i]).filter((_,i) => {
+        const qq = questions[i]; return !qq.gmvOnly && !qq.aovOnly && !qq.sliderQuestion;
+      });
+      const gmvMidpoint   = gmvIdx  >= 0 ? latest[gmvIdx]  : 0;
+      const aovAnswer     = aovIdx  >= 0 ? latest[aovIdx]  : null;
+      const cardTraffic   = cardIdx >= 0 ? latest[cardIdx] : 70;
+      const challengeRate = crIdx   >= 0 ? latest[crIdx]   : 50;
+      onComplete({scored, gmvMidpoint, aovAnswer, cardTraffic, challengeRate});
+    }
+  }
+
+  return (
+    <section style={{minHeight:'100vh',background:'#f8fafc',display:'flex',alignItems:'center',justifyContent:'center',padding:'96px 24px 48px'}}>
+      <div style={{width:'100%',maxWidth:620}}>
+        {/* Progress */}
+        <div style={{marginBottom:32}}>
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:10}}>
+            <span style={{fontSize:13,color:'#5a6478',fontWeight:600}}>Question {current+1} sur {total}</span>
+            <span className="eyebrow" style={{fontSize:10}}>{Math.round(progress)} % complété</span>
+          </div>
+          <div className="progress-track">
+            <div className="progress-fill" style={{width:`${progress}%`}}/>
+          </div>
+        </div>
+
+        {/* Card */}
+        <div style={{background:'#fff',border:'1.5px solid #e2e8f0',borderRadius:20,padding:'36px 40px',boxShadow:'0 4px 24px rgba(0,93,232,0.06)'}}>
+          <div key={q.id}>
+            <div className="eyebrow" style={{marginBottom:14,fontSize:10}}>{q.subtitle}</div>
+            <h2 style={{fontSize:'clamp(18px,2.5vw,22px)',fontWeight:600,color:'#0a0a0a',marginBottom:28,lineHeight:1.35,letterSpacing:0}}>
+              {q.question}
+            </h2>
+            {q.sliderQuestion ? (() => {
+              const raw = answers[current] ?? q.defaultValue;
+              const isDontKnow = raw === -1;
+              const val = isDontKnow ? q.defaultValue : raw;
+              const pct = val;
+              const trackBg = isDontKnow ? '#e2e8f0' : `linear-gradient(to right,#005de8 ${pct}%,#e2e8f0 ${pct}%)`;
+              return (
+                <div style={{padding:'8px 0'}}>
+                  <div style={{textAlign:'center',marginBottom:24}}>
+                    <div style={{fontSize:13,color:'#5a6478',marginBottom:8}}>Votre estimation</div>
+                    <div style={{fontSize:48,fontWeight:600,color: isDontKnow ? '#9ca3af' : '#005de8',lineHeight:1}}>
+                      {isDontKnow ? "?" : `${val}%`}
+                    </div>
+                  </div>
+                  <input type="range" min="0" max="100" step="1" value={val}
+                    disabled={isDontKnow}
+                    style={{background:trackBg,opacity: isDontKnow ? 0.35 : 1}}
+                    className="quiz-slider"
+                    onChange={e => setAnswers(prev => ({...prev,[current]:Number(e.target.value)}))}
+                  />
+                  <div style={{display:'flex',justifyContent:'space-between',marginTop:8}}>
+                    <span style={{fontSize:11,color:'#9ca3af'}}>0%</span>
+                    {q.hint && <span style={{fontSize:11,color:'#9ca3af'}}>{q.hint}</span>}
+                    <span style={{fontSize:11,color:'#9ca3af'}}>100%</span>
+                  </div>
+                  {q.allowUnknown && (
+                    <label style={{display:'flex',alignItems:'center',gap:10,marginTop:20,cursor:'pointer',padding:'14px 16px',borderRadius:10,border:'1.5px solid',borderColor: isDontKnow ? '#005de8' : '#e2e8f0',background: isDontKnow ? '#DCEAFF' : '#fff'}}>
+                      <input type="checkbox" checked={isDontKnow}
+                        onChange={e => setAnswers(prev => ({...prev,[current]: e.target.checked ? -1 : q.defaultValue}))}
+                        style={{width:16,height:16,accentColor:'#005de8',flexShrink:0}}/>
+                      <span style={{fontSize:14,color: isDontKnow ? '#0a0a0a' : '#5a6478',fontWeight: isDontKnow ? 600 : 400}}>Je ne connais pas mon taux de challenge actuel</span>
+                    </label>
+                  )}
+                </div>
+              );
+            })() : (
+              <div style={{display:'flex',flexDirection:'column',gap:10}}>
+                {q.options.map((opt,idx) => {
+                  const optValue = q.gmvOnly ? opt.midpoint
+                    : q.aovOnly ? {midpoint:opt.midpoint,exemptionRate:opt.exemptionRate,forter3dsRate:opt.forter3dsRate,text:opt.text}
+                    : opt.level;
+                  const selected = q.aovOnly
+                    ? (answers[current]?.midpoint === opt.midpoint)
+                    : (answers[current] === optValue);
+                  return (
+                    <button key={idx} onClick={() => selectOption(optValue)}
+                      className={`quiz-option${selected ? ' selected' : ''}`}>
+                      <div style={{display:'flex',alignItems:'flex-start',gap:14}}>
+                        <div className="opt-radio" style={selected ? {borderColor:'#005de8',background:'#005de8'} : {}}>
+                          {selected && <Icon d={icons.check} size={10} style={{color:'white',strokeWidth:3}}/>}
+                        </div>
+                        <span style={{color: selected ? '#0a0a0a' : '#5a6478',fontSize:14,lineHeight:1.65}}>{opt.text}</span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginTop:28,paddingTop:24,borderTop:'1px solid #e2e8f0'}}>
+            <button onClick={goBack} style={{display:'flex',alignItems:'center',gap:6,fontSize:14,color:'#5a6478',background:'none',border:'none',cursor:'pointer',fontFamily:'Poppins,sans-serif',fontWeight:400,padding:0}}>
+              <Icon d={icons.chevronLeft} size={16}/> Retour
+            </button>
+            {current < total-1 ? (
+              <button onClick={goForward} disabled={!currentAnswered}
+                style={{display:'flex',alignItems:'center',gap:6,fontSize:14,color: currentAnswered ? '#005de8' : '#c0c8d4',background:'none',border:'none',cursor: currentAnswered ? 'pointer' : 'not-allowed',fontFamily:'Poppins,sans-serif',fontWeight:600,padding:0}}>
+                Continuer <Icon d={icons.chevronRight} size={16}/>
+              </button>
+            ) : (
+              <button onClick={handleSubmit} disabled={!allAnswered} className="btn-primary"
+                style={{padding:'12px 28px',fontSize:14,opacity: allAnswered ? 1 : 0.35,cursor: allAnswered ? 'pointer' : 'not-allowed'}}>
+Voir mes résultats <Icon d={icons.chevronRight} size={16}/>
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ─── CTA FORM ────────────────────────────────────────────────────────────────
+const levelLabels = ["","Mode conformité","Sensibilisation aux exemptions","Mesure de l'authentification","Optimisation par émetteur","Authentification pilotée par l'identité"];
+
+// ── Hoisted outside CTAForm so React never remounts these on re-render ────────
+function SelectWrapper({children}) {
+  return (
+    <div style={{position:'relative'}}>
+      {children}
+      <Icon d={icons.chevronDown} size={16} style={{position:'absolute',right:14,top:'50%',transform:'translateY(-50%)',color:'#9ca3af',pointerEvents:'none'}}/>
+    </div>
+  );
+}
+
+function FormField({label, name, required, children, hint, errors}) {
+  return (
+    <div>
+      <label style={{display:'flex',alignItems:'center',gap:6,fontSize:13,fontWeight:600,color:'#0a0a0a',marginBottom:6}}>
+        {label} {required && <span style={{color:'#ef4444'}}>*</span>}
+        {hint && <span className="tooltip"><Icon d={icons.info} size={13} style={{color:'#9ca3af',cursor:'help'}}/><span className="tooltip-text">{hint}</span></span>}
+      </label>
+      {children}
+      {errors && errors[name] && <p style={{color:'#ef4444',fontSize:12,marginTop:4}}>{errors[name]}</p>}
+    </div>
+  );
+}
+
+function CTAForm({level, answers, gmvMidpoint, aovAnswer, cardTraffic, challengeRate, onSubmit}) {
+  const [form, setForm] = useState({
+    fullName:"",email:"",marketingOptIn:false,
+  });
+  const [errors, setErrors] = useState({});
+  const [focused, setFocused] = useState("");
+
+  function handleNameChange(value) {
+    if (value === "AK" || value === "ak") {
+      setForm({fullName:"AK",email:"ak@forter.com",marketingOptIn:true});
+      setErrors({});
+      return;
+    }
+    setForm(prev => ({...prev,fullName:value}));
+    setErrors(prev => {const n={...prev}; delete n.fullName; return n;});
+  }
+
+  function set(key, value) {
+    setForm(prev => ({...prev,[key]:value}));
+    setErrors(prev => {const n={...prev}; delete n[key]; return n;});
+  }
+
+  function validate() {
+    const errs = {};
+    if (!form.fullName.trim()) errs.fullName = "Le nom complet est requis";
+    if (!form.email.trim()) errs.email = "L'e-mail professionnel est requis";
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) errs.email = "Veuillez saisir un e-mail valide";
+    setErrors(errs);
+    return Object.keys(errs).length === 0;
+  }
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    if (!validate()) return;
+
+    // ── Map scored answers back to question text ──
+    const scoredQuestions = questions.filter(q => !q.gmvOnly && !q.aovOnly && !q.sliderQuestion);
+    const q1Text = scoredQuestions[0]?.options.find(o => o.level === answers[0])?.text || '';
+    const q2Text = scoredQuestions[1]?.options.find(o => o.level === answers[1])?.text || '';
+    const q3Text = scoredQuestions[2]?.options.find(o => o.level === answers[2])?.text || '';
+    const q4Text = scoredQuestions[3]?.options.find(o => o.level === answers[3])?.text || '';
+
+    // ── GMV band ──
+    const gmvBandMap = {5000000:'under-10m',30000000:'10m-50m',150000000:'50m-250m',375000000:'250m-500m',750000000:'500m-1bn',2000000000:'over-1bn'};
+    const gmvBand = gmvBandMap[gmvMidpoint] || '';
+
+    // ── AOV band ──
+    const aovBandMap = {'Moins de 100 €':'under-100','100 € – 250 €':'100-250','250 € – 500 €':'250-500','500 € – 750 €':'500-750','750 € – 1 000 €':'750-1000','Plus de 1 000 €':'over-1000'};
+    const aovBand = aovBandMap[aovAnswer?.text] || '';
+
+    // ── Challenge rate ──
+    const crVal = challengeRate === -1 ? 'unknown' : String(challengeRate);
+
+    // ── GMV recovery estimate ──
+    let recoveryEstimate = '';
+    if (gmvMidpoint && aovAnswer?.exemptionRate != null) {
+      const cr = challengeRate === -1 ? 0.70 : challengeRate / 100;
+      const est = calculateRevenueDirect(gmvMidpoint, aovAnswer.exemptionRate, cr, (cardTraffic ?? 70) / 100, '€');
+      if (est && est.recoveredHigh > 0) {
+        recoveryEstimate = `${formatCurrency(est.recoveredLow, '€')} – ${formatCurrency(est.recoveredHigh, '€')}`;
+      }
+    }
+
+    // ── Name split ──
+    const nameParts = form.fullName.trim().split(/\s+/);
+    const firstName = nameParts[0] || '';
+    const lastName = nameParts.slice(1).join(' ') || '';
+
+    // ── HubSpot submission ──
+    const hsFields = [
+      {name:'email',           value: form.email},
+      {name:'firstname',       value: firstName},
+      {name:'lastname',        value: lastName},
+      {name:'psd2_q1_sca_approach',       value: q1Text},
+      {name:'psd2_q2_measurement',        value: q2Text},
+      {name:'psd2_q3_exemptions',         value: q3Text},
+      {name:'psd2_q4_tech_stack',         value: q4Text},
+      {name:'psd2_gmv_band',              value: gmvBand},
+      {name:'psd2_aov_band',              value: aovBand},
+      {name:'psd2_card_traffic_pct',      value: String(cardTraffic ?? 70)},
+      {name:'psd2_challenge_rate_pct',    value: crVal},
+      {name:'psd2_gmv_recovery_estimate', value: recoveryEstimate},
+    ];
+
+    fetch('https://api.hsforms.com/submissions/v3/integration/submit/2776164/e3e03654-669c-489f-a7e8-9999bf1d7bb6', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        fields: hsFields,
+        context: {pageUri: window.location.href, pageName: 'PSD2 Maturity Assessment'}
+      })
+    }).catch(err => console.warn('HubSpot submission error:', err));
+
+    onSubmit({...form, gmvMidpoint, aovAnswer, cardTraffic, challengeRate});
+  }
+
+  const getInputCls = (name) => {
+    let cls = "f-input";
+    if (errors[name]) cls += " err";
+    return cls;
+  };
+
+  return (
+    <section style={{minHeight:'100vh',background:'#f8fafc',padding:'96px 24px 64px',display:'flex',alignItems:'center',justifyContent:'center'}}>
+      <div style={{width:'100%',maxWidth:520}}>
+        <div style={{textAlign:'center',marginBottom:36}}>
+          <div className="eyebrow" style={{marginBottom:16}}>
+            Votre niveau : {level} — {levelLabels[level]}
+          </div>
+          <h2 style={{fontSize:'clamp(26px,4vw,36px)',fontWeight:600,color:'#0a0a0a',letterSpacing:0,marginBottom:12,lineHeight:1.1}}>
+            Débloquez votre feuille de route personnalisée
+          </h2>
+          <p style={{color:'#5a6478',fontSize:14,lineHeight:1.75,maxWidth:440,margin:'0 auto'}}>
+            Recevez des recommandations sur mesure pour faire progresser votre maturité d'authentification avec Forter — référentiels, stratégies et un chemin clair vers le niveau 5.
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit} style={{background:'#fff',border:'1.5px solid #e2e8f0',borderRadius:20,padding:'36px 40px',boxShadow:'0 4px 24px rgba(0,93,232,0.06)'}}>
+          <div style={{display:'flex',flexDirection:'column',gap:18}}>
+            <FormField label="Nom complet" name="fullName" required errors={errors}>
+              <input type="text" value={form.fullName} onChange={e=>handleNameChange(e.target.value)}
+                onFocus={()=>setFocused("fullName")} onBlur={()=>setFocused("")}
+                placeholder="Marie Dupont" className={getInputCls("fullName")}/>
+            </FormField>
+            <FormField label="E-mail professionnel" name="email" required errors={errors}>
+              <input type="email" value={form.email} onChange={e=>set("email",e.target.value)}
+                onFocus={()=>setFocused("email")} onBlur={()=>setFocused("")}
+                placeholder="vous@entreprise.com" className={getInputCls("email")}/>
+            </FormField>
+            <label style={{display:'flex',alignItems:'flex-start',gap:12,cursor:'pointer'}}>
+              <input type="checkbox" checked={form.marketingOptIn} onChange={e=>set("marketingOptIn",e.target.checked)} style={{marginTop:3,width:16,height:16,accentColor:'#005de8'}}/>
+              <span style={{fontSize:13,color:'#5a6478',lineHeight:1.65}}>
+                Je souhaite recevoir les analyses de Forter sur l'optimisation de l'authentification
+              </span>
+            </label>
+          </div>
+
+          <button type="submit" className="btn-primary" style={{width:'100%',justifyContent:'center',marginTop:28,fontSize:15}}>
+            Débloquer ma feuille de route <Icon d={icons.arrowRight} size={18}/>
+          </button>
+          <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:6,marginTop:12,color:'#9ca3af',fontSize:12}}>
+            <Icon d={icons.lock} size={12}/> Vos informations sont sécurisées et ne seront jamais partagées.
+          </div>
+        </form>
+      </div>
+    </section>
+  );
+}
+
+// ─── MATURITY MODEL ──────────────────────────────────────────────────────────
+const levelIconPaths = [icons.shield, icons.fileSearch, icons.barChart, icons.layers, icons.brain];
+const levelColors = ["#3B82F6","#0D9488","#22C55E","#F97316","#005de8"];
+
+function MaturityModel({currentLevel, forter3dsRate, aovText, levelName, levelDescription, levelColor}) {
+  const challengeRates = useMemo(() => getChallengeRatesByLevel(forter3dsRate ?? null), [forter3dsRate]);
+  const isPersonalised = forter3dsRate != null;
+
+  return (
+    <section style={{background:'#DCEAFF',padding:'80px 40px'}}>
+      <div style={{maxWidth:1200,margin:'0 auto'}}>
+        <div style={{textAlign:'center',marginBottom:52}}>
+          <div style={{display:'inline-flex',alignItems:'center',gap:8,padding:'5px 16px',borderRadius:100,background:`${levelColor}20`,border:`1.5px solid ${levelColor}50`,color:levelColor,fontSize:12,fontWeight:600,letterSpacing:'0.06em',textTransform:'uppercase',marginBottom:16}}>
+Niveau {currentLevel} : {levelName}
+          </div>
+          <h2 style={{fontSize:'clamp(26px,3.5vw,40px)',fontWeight:600,color:'#0a0a0a',letterSpacing:0,marginBottom:12,lineHeight:1.1}}>
+            {levelName}
+          </h2>
+        </div>
+
+        <div style={{display:'grid',gridTemplateColumns:'repeat(5,1fr)',gap:12}}>
+          {maturityLevels.map((lvl,i) => {
+            const isCurrentLevel = lvl.level === currentLevel;
+            const isPast = lvl.level < currentLevel;
+            const color = levelColors[i];
+            const stats = lvl.stats.map(stat => {
+              if (stat.label === "Taux de challenge typique") {
+                return {label: isPersonalised ? "Taux de challenge typique *" : stat.label, value: challengeRates[lvl.level] ?? stat.value};
+              }
+              return stat;
+            });
+            return (
+              <div key={lvl.level} style={{position:'relative',marginTop: i * 12}}>
+                <div style={{
+                  background: isCurrentLevel ? '#fff' : 'rgba(255,255,255,0.7)',
+                  border: isCurrentLevel ? `2px solid ${color}` : '1.5px solid rgba(255,255,255,0.8)',
+                  borderRadius:14,
+                  padding:20,
+                  opacity: isPast ? 0.6 : 1,
+                  transform: isCurrentLevel ? 'translateY(-4px)' : 'none',
+                  boxShadow: isCurrentLevel ? `0 8px 28px ${color}30` : '0 2px 8px rgba(0,93,232,0.06)',
+                  transition:'all 0.2s',
+                  height:'100%',
+                  position:'relative',
+                }}>
+                  {isCurrentLevel && (
+                    <div style={{position:'absolute',top:-13,left:'50%',transform:'translateX(-50%)',background:color,color:'white',fontSize:10,fontWeight:600,padding:'3px 12px',borderRadius:100,whiteSpace:'nowrap',letterSpacing:'0.06em'}}>
+VOUS ÊTES ICI
+                    </div>
+                  )}
+                  <div style={{width:40,height:40,borderRadius:10,background:`${color}18`,display:'flex',alignItems:'center',justifyContent:'center',marginBottom:12}}>
+                    <Icon d={levelIconPaths[i]} size={18} style={{color}}/>
+                  </div>
+                  <div style={{fontSize:10,fontWeight:600,color,textTransform:'uppercase',letterSpacing:'0.08em',marginBottom:3}}>Niveau {lvl.level}</div>
+                  <div style={{fontSize:13,fontWeight:600,color:'#0a0a0a',lineHeight:1.3,marginBottom:6}}>{lvl.name}</div>
+                  <p style={{color:'#5a6478',fontSize:11,lineHeight:1.55,marginBottom:14}}>{lvl.tagline}</p>
+                  <div style={{display:'flex',flexDirection:'column',gap:6}}>
+                    {stats.map((stat,j) => (
+                      <div key={j} style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+                        <span style={{fontSize:10,color:'#5a6478'}}>{stat.label}</span>
+                        <span style={{fontSize:11,fontWeight:600,color}}>{stat.value}</span>
+                      </div>
+                    ))}
+                  </div>
+                  {isPast && (
+                    <div style={{position:'absolute',inset:0,borderRadius:14,display:'flex',alignItems:'center',justifyContent:'center',background:'rgba(220,234,255,0.5)'}}>
+                      <div style={{width:32,height:32,borderRadius:'50%',background:'white',display:'flex',alignItems:'center',justifyContent:'center',border:'2px solid #22C55E'}}>
+                        <Icon d={icons.check} size={14} style={{color:'#22C55E',strokeWidth:3}}/>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        <p style={{color:'#0a0a0a',fontSize:15,textAlign:'center',marginTop:32,maxWidth:640,margin:'32px auto 0',lineHeight:1.75}}>{levelDescription}</p>
+        <p style={{color:'#5a6478',fontSize:14,textAlign:'center',marginTop:12,maxWidth:560,margin:'12px auto 0',lineHeight:1.75}}>
+La plupart des marchands européens se situent entre le niveau 1 et le niveau 2. Les organisations qui récupèrent le plus de revenus opèrent aux niveaux 4 et 5.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+// ─── RESULTS ─────────────────────────────────────────────────────────────────
+function Results({answers, formData, onRequestAudit}) {
+  const avgScore = answers.reduce((a,b)=>a+b,0)/answers.length;
+  const currentLevel = Math.max(1,Math.min(5,Math.round(avgScore)));
+  const level = maturityLevels[currentLevel-1];
+  const nextLevel = currentLevel < 5 ? maturityLevels[currentLevel] : undefined;
+  const color = levelColors[currentLevel-1];
+
+  const initVals = useMemo(() => {
+    if (!formData) return null;
+    return getInitialValues(formData.gmvMidpoint, formData.aovAnswer?.exemptionRate, formData.cardTraffic, formData.challengeRate);
+  }, [formData]);
+
+  const [gmvRaw, setGmvRaw] = useState(initVals?.gmv ?? 0);
+  const [cardTrafficPct, setCardTrafficPct] = useState(initVals?.cardTraffic ?? 70);
+  const [challengeRatePct, setChallengeRatePct] = useState(initVals?.challengeRate ?? 70);
+  const exemptionRate = initVals?.exemptionRate ?? 0;
+  const currency = initVals?.currency ?? "€";
+  const [gmvText, setGmvText] = useState(formatGmvInput(gmvRaw));
+  const [cardText, setCardText] = useState(String(cardTrafficPct));
+  const [crText, setCrText] = useState(String(challengeRatePct));
+
+  const estimate = useMemo(() => {
+    if (gmvRaw <= 0) return null;
+    return calculateRevenueDirect(gmvRaw, exemptionRate, Math.min(Math.max(challengeRatePct/100,0),1), Math.min(Math.max(cardTrafficPct/100,0),1), currency);
+  }, [gmvRaw, exemptionRate, challengeRatePct, cardTrafficPct, currency]);
+
+  const scorePercent = (avgScore/5)*100;
+
+  return (
+    <div style={{background:'#fff',minHeight:'100vh'}}>
+      {/* Maturity Model (includes level hero) */}
+      <MaturityModel currentLevel={currentLevel} forter3dsRate={formData?.aovAnswer?.forter3dsRate ?? null} aovText={formData?.aovAnswer?.text} levelName={level.name} levelDescription={level.description} levelColor={color}/>
+
+      {/* GMV Recovery */}
+      {estimate && estimate.recoveredHigh > 0 && (
+        <section style={{padding:'80px 40px',background:'#fff'}}>
+          <div style={{maxWidth:1000,margin:'0 auto'}}>
+            <div style={{textAlign:'center',marginBottom:48}}>
+              <div className="eyebrow" style={{marginBottom:16}}>Impact sur les revenus</div>
+              <h2 style={{fontSize:'clamp(24px,3.5vw,40px)',fontWeight:600,color:'#0a0a0a',letterSpacing:0,marginBottom:12,lineHeight:1.1}}>
+                Votre récupération de GMV estimée
+              </h2>
+              <p style={{color:'#5a6478',fontSize:15,maxWidth:560,margin:'0 auto',lineHeight:1.75}}>
+                D'après votre GMV par carte concerné par la DSP2, votre panier moyen et votre taux de challenge 3DS habituel.
+              </p>
+            </div>
+
+            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(260px,1fr))',gap:20,marginBottom:36}}>
+              <div className="card" style={{textAlign:'center'}}>
+                <div style={{width:44,height:44,borderRadius:10,background:'rgba(239,68,68,0.1)',display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 16px'}}>
+                  <Icon d={icons.alertTriangle} size={20} style={{color:'#ef4444'}}/>
+                </div>
+                <div style={{fontSize:'clamp(22px,2.5vw,30px)',fontWeight:600,color:'#ef4444',marginBottom:6}}>
+                  {formatCurrency(estimate.currentLostLow, estimate.currency)} – {formatCurrency(estimate.currentLostHigh, estimate.currency)}
+                </div>
+                <p style={{color:'#5a6478',fontSize:13}}>GMV actuellement perdu chaque année à cause de l'abandon 3DS</p>
+              </div>
+
+              <div style={{background:'linear-gradient(135deg,#005de8,#2A8BFF)',borderRadius:16,padding:32,textAlign:'center',color:'white'}}>
+                <div style={{width:44,height:44,borderRadius:10,background:'rgba(255,255,255,0.2)',display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 16px'}}>
+                  <Icon d={icons.dollarSign} size={20} style={{color:'white'}}/>
+                </div>
+                <div style={{fontSize:'clamp(22px,2.5vw,30px)',fontWeight:600,marginBottom:6}}>
+                  {formatCurrency(estimate.recoveredLow, estimate.currency)} – {formatCurrency(estimate.recoveredHigh, estimate.currency)}
+                </div>
+                <p style={{color:'rgba(255,255,255,0.8)',fontSize:13}}>GMV annuel récupérable estimé avec Forter</p>
+              </div>
+
+              <div className="card" style={{textAlign:'center'}}>
+                <div style={{width:44,height:44,borderRadius:10,background:'rgba(0,93,232,0.08)',display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 16px'}}>
+                  <Icon d={icons.trendingUp} size={20} style={{color:'#005de8'}}/>
+                </div>
+                <div style={{fontSize:'clamp(22px,2.5vw,30px)',fontWeight:600,color:'#005de8',marginBottom:6}}>
+                  {(estimate.forterExemptionRate*100).toFixed(0)}%
+                </div>
+                <p style={{color:'#5a6478',fontSize:13}}>Taux d'exemption atteignable à votre panier moyen</p>
+              </div>
+            </div>
+
+          </div>
+        </section>
+      )}
+
+      {/* Next Steps */}
+      {nextLevel && (
+        <section style={{padding:'80px 40px',background:'#fff'}}>
+          <div style={{maxWidth:900,margin:'0 auto'}}>
+            <div style={{textAlign:'center',marginBottom:48}}>
+              <div className="eyebrow" style={{marginBottom:16}}>Votre feuille de route</div>
+              <h2 style={{fontSize:'clamp(24px,3.5vw,38px)',fontWeight:600,color:'#0a0a0a',letterSpacing:0,lineHeight:1.1,marginBottom:10}}>
+                Votre chemin vers le niveau {nextLevel.level} :{" "}
+                <span style={{color:levelColors[nextLevel.level-1]}}>{nextLevel.name}</span>
+              </h2>
+              <p style={{color:'#5a6478',fontSize:15,lineHeight:1.75}}>Voici ce qu'il faut pour faire progresser votre maturité d'authentification</p>
+            </div>
+            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(360px,1fr))',gap:16}}>
+              {level.improvements.map((improvement,i) => (
+                <div key={i} className="card" style={{display:'flex',alignItems:'flex-start',gap:16,padding:24}}>
+                  <div style={{width:36,height:36,borderRadius:8,background:'#DCEAFF',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+                    <Icon d={icons.lightbulb} size={16} style={{color:'#005de8'}}/>
+                  </div>
+                  <p style={{color:'#0a0a0a',fontSize:14,lineHeight:1.7}}>{improvement}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* Roadmap nudge CTA */}
+            <div style={{marginTop:40,padding:'20px 28px',background:'#f8fafc',border:'1px solid #e2e8f0',borderRadius:12,display:'flex',flexWrap:'wrap',alignItems:'center',justifyContent:'space-between',gap:16}}>
+              <p style={{color:'#5a6478',fontSize:14,margin:0}}>Besoin d'aide pour y parvenir ? Obtenez un audit de friction de paiement sur mesure de Forter.</p>
+              <button onClick={onRequestAudit} style={{background:'#005de8',color:'white',border:'none',borderRadius:100,padding:'10px 22px',fontSize:14,fontWeight:600,cursor:'pointer',display:'inline-flex',alignItems:'center',gap:8,whiteSpace:'nowrap'}}>
+                Demander un audit de friction <Icon d={icons.arrowRight} size={15}/>
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Why Forter */}
+      <section style={{padding:'80px 40px',background:'#f8fafc',borderTop:'1px solid #e2e8f0'}}>
+        <div style={{maxWidth:1000,margin:'0 auto'}}>
+          <div style={{textAlign:'center',marginBottom:48}}>
+            <div className="eyebrow" style={{marginBottom:16}}>Pourquoi Forter</div>
+            <h2 style={{fontSize:'clamp(24px,3.5vw,38px)',fontWeight:600,color:'#0a0a0a',letterSpacing:0,lineHeight:1.1,marginBottom:12}}>
+              Pourquoi les grands marchands choisissent Forter
+            </h2>
+            <p style={{color:'#5a6478',fontSize:15,maxWidth:560,margin:'0 auto',lineHeight:1.75}}>
+              L'approche pilotée par l'identité de Forter se situe à l'intersection de la prévention de la fraude, de l'authentification et de l'autorisation des paiements — précisément là où se produit la fuite de revenus.
+            </p>
+          </div>
+
+          {/* Stats strip */}
+          <div className="stats-strip" style={{borderRadius:16,padding:'40px 0',marginBottom:36}}>
+            <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)'}}>
+              {[{v:"83 %",l:"Réduction des transactions soumises à un challenge 3DS"},{v:"4,5 %",l:"Hausse moyenne des taux d'approbation"},{v:"90 %",l:"Réduction des taux de rétrofacturation"}].map(({v,l},i)=>(
+                <div key={i} style={{textAlign:'center',padding:'0 24px',borderRight: i < 2 ? '1px solid rgba(255,255,255,0.2)' : 'none'}}>
+                  <div style={{fontSize:'clamp(32px,4vw,52px)',fontWeight:600,color:'white',lineHeight:1.1,marginBottom:8}}>{v}</div>
+                  <p style={{color:'rgba(255,255,255,0.75)',fontSize:13,lineHeight:1.5}}>{l}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(380px,1fr))',gap:20}}>
+            <div className="card">
+              <div style={{width:44,height:44,borderRadius:10,background:'#DCEAFF',display:'flex',alignItems:'center',justifyContent:'center',marginBottom:16}}>
+                <Icon d={icons.zap} size={20} style={{color:'#005de8'}}/>
+              </div>
+              <h3 style={{fontSize:16,fontWeight:600,color:'#0a0a0a',marginBottom:12}}>Optimisation pilotée par l'identité</h3>
+              <p style={{color:'#5a6478',fontSize:14,lineHeight:1.75,marginBottom:12}}>Contrairement aux règles de fraude statiques qui déclenchent davantage de challenges, Forter utilise des signaux d'identité comportementaux pour déterminer quand l'authentification est réellement nécessaire. Les clients connus et de confiance évitent la friction inutile, ce qui augmente la conversion sans accroître le risque.</p>
+              <p style={{color:'#5a6478',fontSize:14,lineHeight:1.75}}>C'est ce qui distingue les marchands de niveau 5 des autres : la décision de soumettre à un challenge repose sur le degré de connaissance du client, et pas seulement sur le profil de risque d'une transaction isolée.</p>
+            </div>
+            <div className="card">
+              <div style={{width:44,height:44,borderRadius:10,background:'#DCEAFF',display:'flex',alignItems:'center',justifyContent:'center',marginBottom:16}}>
+                <Icon d={icons.layers} size={20} style={{color:'#005de8'}}/>
+              </div>
+              <h3 style={{fontSize:16,fontWeight:600,color:'#0a0a0a',marginBottom:12}}>Optimisation réglementaire (DSP2 et au-delà)</h3>
+              <p style={{color:'#5a6478',fontSize:14,lineHeight:1.75,marginBottom:12}}>La plateforme de Forter sélectionne dynamiquement la stratégie d'exemption optimale pour chaque transaction (TRA, faible montant, bénéficiaire de confiance) à partir des données d'acceptation des émetteurs en temps réel et de l'intelligence d'identité client.</p>
+              <p style={{color:'#5a6478',fontSize:14,lineHeight:1.75}}>La DSP3 étant attendue d'ici 2026-2027, les marchands qui font dès aujourd'hui de l'optimisation de l'authentification une compétence clé seront les mieux placés pour la suite.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* How we calculated this */}
+      {estimate && estimate.recoveredHigh > 0 && (
+        <section style={{padding:'80px 40px',background:'#fff',borderTop:'1px solid #e2e8f0'}}>
+          <div style={{maxWidth:620,margin:'0 auto'}}>
+            <div className="card">
+              <h4 style={{fontSize:14,fontWeight:600,color:'#0a0a0a',marginBottom:6}}>Comment nous avons calculé cela</h4>
+              <p style={{color:'#5a6478',fontSize:12,marginBottom:20,lineHeight:1.65}}>Ajustez les valeurs en surbrillance pour qu'elles correspondent à vos chiffres exacts — l'estimation se met à jour en temps réel.</p>
+              <div style={{display:'flex',flexDirection:'column',gap:12,fontSize:13}}>
+                {[
+                  {label:`Votre GMV annuel sur l'EEE${formData?.aovAnswer?.text ? ` (panier moyen : ${formData.aovAnswer.text})` : ""}`, right:(
+                    <div style={{display:'flex',alignItems:'center',gap:4,flexShrink:0}}>
+                      <span style={{color:'#5a6478',fontSize:12}}>{currency}</span>
+                      <input type="text" inputMode="decimal" value={gmvText} onChange={e=>setGmvText(e.target.value)}
+                        onBlur={()=>{const p=parseGmvInput(gmvText,gmvRaw); setGmvRaw(p); setGmvText(formatGmvInput(p));}}
+                        className="calc-input"/>
+                      <span style={{color:'#5a6478',fontSize:12,width:16}}>{gmvSuffix(gmvRaw)}</span>
+                    </div>
+                  )},
+                  {label:"Trafic par carte estimé", right:(
+                    <div style={{display:'flex',alignItems:'center',gap:4,flexShrink:0}}>
+                      <input type="text" inputMode="numeric" value={cardText} onChange={e=>setCardText(e.target.value)}
+                        onBlur={()=>{const v=Math.min(Math.max(parseInt(cardText)||0,1),100); setCardTrafficPct(v); setCardText(String(v));}}
+                        className="calc-input" style={{width:56}}/>
+                      <span style={{color:'#5a6478',fontSize:12}}>%</span>
+                    </div>
+                  )},
+                  {label:"GMV par carte concerné par la DSP2", right:<span style={{fontWeight:600,color:'#0a0a0a'}}>{formatCurrency(estimate.psd2Gmv, estimate.currency)}</span>},
+                  {label:"Taux de challenge 3DS habituel", right:(
+                    <div style={{display:'flex',alignItems:'center',gap:4,flexShrink:0}}>
+                      <input type="text" inputMode="numeric" value={crText} onChange={e=>setCrText(e.target.value)}
+                        onBlur={()=>{const v=Math.min(Math.max(parseInt(crText)||0,1),100); setChallengeRatePct(v); setCrText(String(v));}}
+                        className="calc-input" style={{width:56}}/>
+                      <span style={{color:'#5a6478',fontSize:12}}>%</span>
+                    </div>
+                  )},
+                  {label:"Taux d'abandon/échec estimé", right:<span style={{fontWeight:600,color:'#0a0a0a'}}>15 % – 25 %</span>},
+                ].map(({label,right},i) => (
+                  <div key={i} style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,paddingBottom:12,borderBottom:'1px solid #e2e8f0'}}>
+                    <span style={{color:'#5a6478'}}>{label}</span>
+                    {right}
+                  </div>
+                ))}
+                <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',paddingBottom:12,borderBottom:'1px solid #e2e8f0'}}>
+                  <span style={{color:'#5a6478'}}>GMV actuellement perdu à cause de la friction 3DS</span>
+                  <span style={{fontWeight:600,color:'#ef4444'}}>{formatCurrency(estimate.currentLostLow,estimate.currency)} – {formatCurrency(estimate.currentLostHigh,estimate.currency)}</span>
+                </div>
+                <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',paddingBottom:12,borderBottom:'1px solid #e2e8f0'}}>
+                  <span style={{color:'#5a6478'}}>Taux d'exemption Forter (selon le panier moyen)</span>
+                  <span style={{fontWeight:600,color:'#22C55E'}}>{(estimate.forterExemptionRate*100).toFixed(0)}%</span>
+                </div>
+                <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',paddingBottom:12,borderBottom:'1px solid #e2e8f0'}}>
+                  <span style={{color:'#5a6478'}}>Taux de challenge 3DS attendu avec Forter</span>
+                  <span style={{fontWeight:600,color:'#005de8'}}>{((1-estimate.forterExemptionRate)*100).toFixed(0)}%</span>
+                </div>
+                <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',paddingTop:4}}>
+                  <span style={{fontWeight:600,color:'#0a0a0a'}}>GMV récupéré chaque année avec Forter</span>
+                  <span style={{fontWeight:600,fontSize:15,color:'#005de8'}}>{formatCurrency(estimate.recoveredLow,estimate.currency)} – {formatCurrency(estimate.recoveredHigh,estimate.currency)}</span>
+                </div>
+              </div>
+              <p style={{color:'#9ca3af',fontSize:11,marginTop:16,lineHeight:1.65}}>Il s'agit d'une estimation indicative fondée sur des référentiels sectoriels. Les résultats réels dépendent de votre mix de transactions, du comportement des émetteurs et de vos flux d'authentification.</p>
+            </div>
+
+          </div>
+        </section>
+      )}
+
+      {/* Final CTA Banner */}
+      <section style={{padding:'0 40px 80px',background:'#fff'}}>
+        <div style={{maxWidth:860,margin:'0 auto'}}>
+          <div style={{background:'linear-gradient(135deg,#005de8,#2A8BFF)',borderRadius:20,padding:'56px 48px',textAlign:'center'}}>
+            <h2 style={{fontSize:'clamp(22px,3vw,32px)',fontWeight:600,color:'white',marginBottom:12,lineHeight:1.2,letterSpacing:0}}>
+              Prêt à récupérer vos revenus cachés ?
+            </h2>
+            <p style={{color:'rgba(255,255,255,0.8)',fontSize:15,lineHeight:1.75,marginBottom:32,maxWidth:480,margin:'0 auto 32px'}}>
+              Demandez un audit gratuit de friction de paiement et comparez votre performance d'authentification à celle des leaders du secteur.
+            </p>
+            <div style={{display:'flex',flexWrap:'wrap',alignItems:'center',justifyContent:'center',gap:16}}>
+              <button onClick={onRequestAudit} className="btn-outline">
+                Demander un audit de friction de paiement <Icon d={icons.arrowRight} size={18}/>
+              </button>
+              <a href="https://www.forter.com/platform/payment-optimization/psd2/" target="_blank" rel="noopener noreferrer"
+                style={{color:'rgba(255,255,255,0.85)',fontSize:14,fontWeight:600,textDecoration:'none',display:'inline-flex',alignItems:'center',gap:6}}>
+                En savoir plus sur Forter DSP2 <Icon d={icons.externalLink} size={14}/>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer style={{borderTop:'1px solid #e2e8f0',padding:'28px 40px',background:'#f8fafc'}}>
+        <div style={{maxWidth:1000,margin:'0 auto',display:'flex',flexWrap:'wrap',alignItems:'center',justifyContent:'space-between',gap:12}}>
+          <p style={{color:'#5a6478',fontSize:12}}>Données issues de Forter, la BCE, l'ABE, Stripe, le MRC et de rapports de recherche sectoriels.</p>
+          <p style={{color:'#5a6478',fontSize:12}}>© {new Date().getFullYear()} Forter, Inc. Tous droits réservés.</p>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+// ─── APP ─────────────────────────────────────────────────────────────────────
+function App() {
+  const [step, setStep] = useState("hero");
+  const [answers, setAnswers] = useState([]);
+  const [gmvMidpoint, setGmvMidpoint] = useState(0);
+  const [aovAnswer, setAovAnswer] = useState(null);
+  const [cardTraffic, setCardTraffic] = useState(70);
+  const [challengeRate, setChallengeRate] = useState(50);
+  const [formData, setFormData] = useState(null);
+
+  function scrollToTop() { window.scrollTo({top:0,behavior:"smooth"}); }
+  function handleStart() { setStep("quiz"); setTimeout(scrollToTop,50); }
+  function handleQuizComplete({scored, gmvMidpoint:gp, aovAnswer:av, cardTraffic:ct, challengeRate:cr}) {
+    setAnswers(scored); setGmvMidpoint(gp); setAovAnswer(av); setCardTraffic(ct); setChallengeRate(cr);
+    setStep("cta"); setTimeout(scrollToTop,50);
+  }
+  function handleFormSubmit(data) { setFormData(data); setStep("results"); setTimeout(scrollToTop,50); }
+  function handleRequestAudit() { window.open("https://www.forter.com/sales/","_blank"); }
+
+  const level = answers.length > 0 ? Math.max(1,Math.min(5,Math.round(answers.reduce((a,b)=>a+b,0)/answers.length))) : 1;
+
+  return (
+    <div style={{background:'#fff',minHeight:'100vh'}}>
+      <Header/>
+      {step === "hero"    && <Hero onStart={handleStart}/>}
+      {step === "quiz"    && <Quiz onComplete={handleQuizComplete} onBack={()=>{setStep("hero");setTimeout(scrollToTop,50);}}/>}
+      {step === "cta"     && <CTAForm level={level} answers={answers} gmvMidpoint={gmvMidpoint} aovAnswer={aovAnswer} cardTraffic={cardTraffic} challengeRate={challengeRate} onSubmit={handleFormSubmit}/>}
+      {step === "results" && <Results answers={answers} formData={formData} onRequestAudit={handleRequestAudit}/>}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
